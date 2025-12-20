@@ -2,6 +2,9 @@
 #include <algorithm>
 #include <fstream>
 #include "include/TRAIN.h"
+#include <string>
+#include <sstream>
+#include <cctype>
 
 using namespace std;
 
@@ -13,7 +16,6 @@ bool compareByDestination(const TRAIN& a, const TRAIN& b) {
 // Функция для сравнения времени (используем публичные методы доступа)
 bool compareByTime(const TRAIN& train, int hours, int minutes) {
     TRAIN::Time trainTime = train.GetDepartureTime();
-    // Теперь можем обращаться к hours и minutes, т.к. Time публичная структура
     if (trainTime.hours > hours) return true;
     if (trainTime.hours == hours && trainTime.minutes > minutes) return true;
     return false;
@@ -96,6 +98,7 @@ int main()
         cout << "4 - Найти поезда после указанного времени" << endl;
         cout << "5 - Сохранить расписание в файл" << endl;
         cout << "6 - Загрузить расписание из файла" << endl;
+        cout << "7 - Посчитать количесвто слов в файле" << endl;
         cout << "0 - Выход" << endl;
         cout << "Выберите команду: ";
         cin >> cmd;
@@ -198,15 +201,63 @@ int main()
                 case 6:
                     loadScheduleFromFile(trains, k_trns, filename);
                     break;
-                default:
-                    cout << "Неверная команда!" << endl;
-            }
-        } catch (const exception& e) {
-            cout << "Ошибка: " << e.what() << endl;
-            cin.clear();
-            cin.ignore(10000, '\n');
-        }
-    }
+                case 7: {
+                    std::string count_filename;
+                    std::cout << "Введите имя файла: ";
+                    std::cin >> count_filename;
+
+                    std::ifstream file(count_filename);
+                    if (!file.is_open()) {
+                        std::cerr << "Ошибка открытия файла!" << std::endl;
+                        break;  // Используем break вместо return 1
+                    }
+
+                    int wordCount = 0;
+                    std::string line;
+
+                    while (std::getline(file, line)) {
+                        std::istringstream iss(line);
+                        std::string word;
+
+                        while (iss >> word) {
+                            // Очищаем слово от знаков препинания в начале и конце
+                            while (!word.empty() && std::ispunct(static_cast<unsigned char>(word.back()))) {
+                                word.pop_back();
+                            }
+                            while (!word.empty() && std::ispunct(static_cast<unsigned char>(word.front()))) {
+                                word.erase(0, 1);
+                            }
+
+                            // Подсчитываем только буквы (игнорируя цифры и другие символы)
+                            int letterCount = 0;
+                            for (char c : word) {
+                                if (std::isalpha(static_cast<unsigned char>(c))) {
+                                    letterCount++;
+                                }
+                            }
+
+                            // Если слово состоит не более чем из 4 букв
+                            if (letterCount > 0 && letterCount <= 4) {
+                                wordCount++;
+                            }
+                        }
+                    }
+
+                    file.close();
+
+                    std::cout << "Количество слов, состоящих не более чем из 4 букв: " << wordCount << std::endl;
+                    break;
+                }
+                    default:
+                        cout << "Неверная команда!" << endl;
+                            }
+                        } catch (const exception& e) {
+                            cout << "Ошибка: " << e.what() << endl;
+                            cin.clear();
+                            cin.ignore(10000, '\n');
+                        }
+                    }
+
 
     // Автоматическое сохранение при выходе
     if (k_trns > 0) {

@@ -104,8 +104,6 @@ void TRAIN::SetTrainNumber(int TrainNumber1)
 
 void TRAIN::SetTime(int hours, int minutes)
 {
-    // Создаем временный объект Time для проверки
-    // Если время невалидное, конструктор выбросит исключение
     Time tempTime(hours, minutes);
     DepartureTime = tempTime;
 }
